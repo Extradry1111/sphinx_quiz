@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sphinx Protocol Quiz - Test Your Knowledge!</title>
+    <style>
+        /* --- Google Fonts --- */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Exo+2:wght@300;400;500;600;700;800&display=swap');
+
+        /* --- Sphinx Theme Variables --- */
+        :root {
+            --bg-color: #0a0e1a;
+            --bg-secondary: #0f1621;
+            --primary-cyan: #00d9d9;
+            --secondary-cyan: #00a8a8;
+            --accent-blue: #0066ff;
+            --dark-teal: #003d3d;
+            --text-color: #e0f7f7;
+            --text-dark: #000000;
+            --correct-color: #00d9d9;
+            --incorrect-color: #ff3366;
+            --glow-shadow: 0 0 40px rgba(0, 217, 217, 0.6);
+            --pulse-glow: 0 0 60px rgba(0, 217, 217, 0.9);
+            --border-radius: 20px;
+            --box-shadow: 0 20px 80px rgba(0, 217, 217, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-color) 0%, var(--bg-secondary) 100%);
+            color: var(--text-color);
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- Animated Grid Background --- */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 217, 217, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 217, 217, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* --- Custom Sphinx Cursor --- */
+        .custom-cursor {
+            position: fixed;
+            font-size: 32px;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease;
+            filter: drop-shadow(0 0 15px var(--primary-cyan));
+            animation: sphinxFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes sphinxFloat {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -55%) scale(1.1); }
+        }
+
+        .custom-cursor.hover {
+            font-size: 48px;
+            animation: sphinxSpin 0.6s ease-in-out;
+        }
+
+        @keyframes sphinxSpin {
+            0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+            100% { transform: translate(-50%, -50%) rotate(360deg) scale(1.2); }
+        }
+
+        /* --- Animated Canvas Background --- */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.5;
+        }
+
+        /* --- Floating Hieroglyphs --- */
+        .hieroglyph {
+            position: fixed;
+            font-size: 40px;
+            animation: floatHieroglyph 25s linear infinite;
+            z-index: 0;
+            opacity: 0.3;
+            color: var(--primary-cyan);
+        }
+
+        @keyframes floatHieroglyph {
+            0% { transform: translate(-100px, 100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translate(100vw, -100px) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- Main Container --- */
+        .quiz-container {
+            width: 100%;
+            max-width: 800px;
+            background: linear-gradient(135deg, rgba(15, 22, 33, 0.95), rgba(10, 14, 26, 0.98));
+            backdrop-filter: blur(30px);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow), 0 0 0 2px var(--primary-cyan);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            animation: containerFloat 5s ease-in-out infinite alternate, containerGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes containerFloat {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-15px); }
+        }
+
+        @keyframes containerGlow {
+            0% { box-shadow: var(--box-shadow), 0 0 0 2px var(--primary-cyan); }
+            50% { box-shadow: var(--pulse-glow), 0 0 0 4px var(--secondary-cyan); }
+            100% { box-shadow: var(--box-shadow), 0 0 0 2px var(--primary-cyan); }
+        }
+
+        /* --- Header Decoration --- */
+        .header-decoration {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(180deg, rgba(0, 217, 217, 0.15), transparent);
+            clip-path: polygon(0 0, 100% 0, 100% 40%, 85% 60%, 70% 50%, 50% 70%, 30% 55%, 15% 65%, 0 55%);
+            opacity: 0.8;
+            z-index: 0;
+        }
+
+        .content-wrapper {
+            padding: 60px 50px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- Screens --- */
+        .start-screen, .quiz-screen, .result-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .screen-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .quiz-screen, .result-screen { display: none; }
+
+        /* --- Logo Styling --- */
+        .logo-container {
+            position: relative;
+            margin-bottom: 35px;
+            animation: logoFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(3deg); }
+        }
+
+        .logo-img {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            border: 4px solid var(--primary-cyan);
+            box-shadow: var(--glow-shadow), inset 0 0 40px rgba(0, 217, 217, 0.2);
+            animation: logoRotate 30s linear infinite;
+            filter: drop-shadow(0 0 30px var(--primary-cyan));
+            background: var(--bg-secondary);
+            object-fit: cover;
+        }
+
+        @keyframes logoRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- Typography --- */
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary-cyan), var(--secondary-cyan), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 4px;
+            text-shadow: 0 0 40px rgba(0, 217, 217, 0.5);
+            margin-bottom: 20px;
+            animation: titlePulse 3s ease-in-out infinite;
+            position: relative;
+            text-transform: uppercase;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.05); filter: brightness(1.2); }
+        }
+
+        .sphinx-tagline {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary-cyan);
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: var(--primary-cyan);
+            text-shadow: 0 0 20px rgba(0, 217, 217, 0.6);
+            animation: fadeInUp 0.8s ease-out;
+            text-transform: uppercase;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        p {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            margin-bottom: 40px;
+            line-height: 1.9;
+            max-width: 650px;
+            opacity: 0.95;
+        }
+
+        .sphinx-accent {
+            color: var(--primary-cyan);
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(0, 217, 217, 0.5);
+        }
+
+        /* --- Buttons --- */
+        .btn-group {
+            display: flex;
+            gap: 25px;
+            margin-top: 35px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            font-family: 'Orbitron', sans-serif;
+            background: linear-gradient(135deg, var(--primary-cyan), var(--secondary-cyan));
+            color: var(--text-dark);
+            border: none;
+            padding: 20px 50px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 217, 217, 0.4), inset 0 -4px 0 rgba(0, 0, 0, 0.2);
+            animation: buttonPulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes buttonPulse {
+            0%, 100% { box-shadow: 0 10px 30px rgba(0, 217, 217, 0.4), inset 0 -4px 0 rgba(0, 0, 0, 0.2); }
+            50% { box-shadow: 0 15px 45px rgba(0, 217, 217, 0.8), inset 0 -4px 0 rgba(0, 0, 0, 0.2); }
+        }
+
+        .btn::before {
+            content: '⚡';
+            position: absolute;
+            left: -40px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.8rem;
+            transition: left 0.4s ease;
+        }
+
+        .btn:hover::before { left: 15px; }
+
+        .btn:hover {
+            transform: translateY(-6px) scale(1.08);
+            box-shadow: 0 20px 60px rgba(0, 217, 217, 0.9), inset 0 -4px 0 rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, var(--secondary-cyan), var(--primary-cyan));
+        }
+
+        #share-btn {
+            background: linear-gradient(135deg, #1DA1F2, #0d8bd9);
+            color: white;
+        }
+
+        #share-btn::before {
+            content: '🐦';
+        }
+
+        /* --- Quiz Screen --- */
+        .quiz-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            font-size: 1.1rem;
+            color: var(--text-color);
+        }
+
+        #timer {
+            background: linear-gradient(135deg, var(--primary-cyan), var(--secondary-cyan));
+            color: var(--text-dark);
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-weight: 800;
+            font-family: 'Orbitron', sans-serif;
+            box-shadow: 0 0 25px rgba(0, 217, 217, 0.6);
+            animation: timerPulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes timerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        #question-counter {
+            background: rgba(0, 217, 217, 0.15);
+            padding: 12px 24px;
+            border-radius: 25px;
+            border: 2px solid var(--primary-cyan);
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        #question-text {
+            font-family: 'Exo 2', sans-serif;
+            font-size: 1.85rem;
+            font-weight: 600;
+            margin-bottom: 40px;
+            color: var(--primary-cyan);
+            text-shadow: 0 0 15px rgba(0, 217, 217, 0.4);
+            animation: fadeInUp 0.7s ease-out;
+            line-height: 1.6;
+        }
+
+        .answers-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 22px;
+        }
+
+        .answer-btn {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(0, 217, 217, 0.08), rgba(15, 22, 33, 0.9));
+            border: 2px solid rgba(0, 217, 217, 0.3);
+            color: var(--text-color);
+            padding: 24px 28px;
+            text-align: left;
+            font-size: 1.1rem;
+            border-radius: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 500;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .answer-btn::before {
+            content: attr(data-letter) '. ';
+            font-weight: 800;
+            color: var(--primary-cyan);
+            margin-right: 14px;
+            font-size: 1.3rem;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .answer-btn::after {
+            content: '⚡';
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            font-size: 1.5rem;
+        }
+
+        .answer-btn:hover:not([disabled]) {
+            background: linear-gradient(135deg, rgba(0, 217, 217, 0.25), rgba(15, 22, 33, 0.95));
+            border-color: var(--primary-cyan);
+            transform: translateX(12px) scale(1.03);
+            box-shadow: 0 10px 40px rgba(0, 217, 217, 0.5);
+        }
+
+        .answer-btn:hover:not([disabled])::after {
+            opacity: 1;
+        }
+
+        .answer-btn.correct {
+            background: linear-gradient(135deg, var(--primary-cyan), var(--secondary-cyan));
+            border-color: var(--primary-cyan);
+            color: var(--text-dark);
+            font-weight: 700;
+            animation: correctBounce 0.7s ease-out;
+            box-shadow: 0 0 50px rgba(0, 217, 217, 0.9);
+        }
+
+        @keyframes correctBounce {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1.06); }
+        }
+
+        .answer-btn.incorrect {
+            background: linear-gradient(135deg, var(--incorrect-color), #cc0033);
+            border-color: var(--incorrect-color);
+            color: white;
+            font-weight: 700;
+            animation: shake 0.6s ease-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-12px); }
+            75% { transform: translateX(12px); }
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        /* --- Progress Bar --- */
+        .progress-bar-container {
+            width: 100%;
+            height: 18px;
+            background: rgba(0, 217, 217, 0.12);
+            border-radius: 12px;
+            margin-top: 40px;
+            overflow: hidden;
+            border: 2px solid rgba(0, 217, 217, 0.3);
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-cyan), var(--secondary-cyan), var(--accent-blue));
+            border-radius: 10px;
+            transition: width 0.6s ease-in-out;
+            position: relative;
+            box-shadow: 0 0 25px rgba(0, 217, 217, 0.7);
+        }
+
+        #progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+            animation: shimmer 2.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* --- Result Screen --- */
+        #final-score {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 6.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary-cyan), var(--secondary-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 25px 0;
+            text-shadow: 0 0 40px rgba(0, 217, 217, 0.7);
+            animation: scoreReveal 1.2s ease-out;
+        }
+
+        @keyframes scoreReveal {
+            from { transform: scale(0) rotate(-180deg); opacity: 0; }
+            to { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        /* --- Score Circle --- */
+        .score-circle {
+            width: 220px;
+            height: 220px;
+            margin: 35px auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-circle svg { 
+            width: 100%; 
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .score-circle circle {
+            fill: none;
+            stroke: rgba(0, 217, 217, 0.2);
+            stroke-width: 14;
+        }
+
+        .score-circle .progress-circle {
+            stroke: url(#score-gradient);
+            stroke-dasharray: 628.32;
+            stroke-dashoffset: 628.32;
+            transition: stroke-dashoffset 2s ease;
+            stroke-linecap: round;
+            filter: drop-shadow(0 0 15px var(--primary-cyan));
+        }
+
+        .score-circle .score-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--primary-cyan);
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 0 0 20px rgba(0, 217, 217, 0.7);
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 768px) {
+            .content-wrapper { padding: 40px 30px; }
+            h1 { font-size: 3.2rem; }
+            h2 { font-size: 2rem; }
+            .sphinx-tagline { font-size: 1rem; }
+            .btn { padding: 16px 38px; font-size: 1rem; }
+            .logo-img { width: 150px; height: 150px; }
+            #final-score { font-size: 5rem; }
+            #question-text { font-size: 1.5rem; }
+            .score-circle { width: 180px; height: 180px; }
+            .score-circle .score-text { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+    <div class="custom-cursor">🔺</div>
+
+    <!-- Floating Hieroglyphs -->
+    <div class="hieroglyph" style="animation-delay: 0s; left: 10%;">𓀀</div>
+    <div class="hieroglyph" style="animation-delay: 8s; left: 30%;">𓂀</div>
+    <div class="hieroglyph" style="animation-delay: 16s; left: 60%;">𓃀</div>
+    <div class="hieroglyph" style="animation-delay: 4s; left: 80%;">𓄀</div>
+
+    <div class="quiz-container">
+        <div class="header-decoration"></div>
+        <div class="content-wrapper">
+            <!-- Start Screen -->
+            <div class="start-screen screen-visible" id="start-screen">
+                <div class="logo-container">
+                    <img src="logo.png" alt="Sphinx Logo" class="logo-img">
+                </div>
+                <h1>SPHINX</h1>
+                <div class="sphinx-tagline">Powering Profits, Fueling Futures</div>
+                <p>Test your knowledge of <span class="sphinx-accent">Sphinx Protocol</span> — the revolutionary DeFi platform that's transforming the future of finance! ⚡ Are you ready to unlock the mysteries?</p>
+                <button class="btn" id="start-btn">Start Quiz</button>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div class="quiz-screen" id="quiz-screen">
+                <div class="quiz-header">
+                    <span id="question-counter"></span>
+                    <span id="timer"></span>
+                </div>
+                <h2 id="question-text"></h2>
+                <div class="answers-grid" id="answers-grid"></div>
+                <div class="progress-bar-container">
+                    <div id="progress-bar"></div>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div class="result-screen" id="result-screen">
+                <h2>Quiz Complete! 🎉</h2>
+                <p>Your final score:</p>
+                <div id="final-score"></div>
+                <div class="score-circle">
+                    <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet">
+                        <defs>
+                            <linearGradient id="score-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#00d9d9" />
+                                <stop offset="100%" stop-color="#0066ff" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="100" cy="100" r="90"></circle>
+                        <circle class="progress-circle" cx="100" cy="100" r="90"></circle>
+                    </svg>
+                    <div class="score-text" id="percentage">0%</div>
+                </div>
+                <p id="score-message"></p>
+                <div class="btn-group">
+                    <button class="btn" id="restart-btn">Play Again</button>
+                    <a href="#" target="_blank" class="btn" id="share-btn">Share on X</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- SPHINX PROTOCOL QUIZ DATA (15 Questions) ---
+        const quizData = [
+            {
+                question: "What is Sphinx Protocol's main tagline?",
+                answers: [
+                    { text: "Powering Profits, Fueling Futures", correct: true },
+                    { text: "Building Tomorrow's Finance Today", correct: false },
+                    { text: "The Future of DeFi Innovation", correct: false },
+                    { text: "Decentralized Finance Reimagined", correct: false }
+                ]
+            },
+            {
+                question: "What are the names of Sphinx Protocol's official mascots?",
+                answers: [
+                    { text: "Alpha & Beta", correct: false },
+                    { text: "Cipher & Grid", correct: true },
+                    { text: "Phoenix & Dragon", correct: false },
+                    { text: "Neo & Trinity", correct: false }
+                ]
+            },
+            {
+                question: "What is the primary focus of Sphinx Protocol?",
+                answers: [
+                    { text: "NFT marketplace creation", correct: false },
+                    { text: "Decentralized finance (DeFi) solutions", correct: true },
+                    { text: "Social media blockchain integration", correct: false },
+                    { text: "Gaming token development", correct: false }
+                ]
+            },
+            {
+                question: "What does the Sphinx symbolize in the protocol's branding?",
+                answers: [
+                    { text: "Speed and efficiency", correct: false },
+                    { text: "Wisdom, mystery, and guardianship", correct: true },
+                    { text: "Aggression and competition", correct: false },
+                    { text: "Simplicity and minimalism", correct: false }
+                ]
+            },
+            {
+                question: "What is the official website domain for Sphinx Protocol?",
+                answers: [
+                    { text: "sphinxprotocol.com", correct: false },
+                    { text: "sphx.io", correct: true },
+                    { text: "sphinxdefi.finance", correct: false },
+                    { text: "sphinxchain.org", correct: false }
+                ]
+            },
+            {
+                question: "What type of blockchain technology does Sphinx Protocol utilize?",
+                answers: [
+                    { text: "Centralized private blockchain", correct: false },
+                    { text: "Decentralized smart contract platform", correct: true },
+                    { text: "Traditional database systems", correct: false },
+                    { text: "Proof-of-work mining network", correct: false }
+                ]
+            },
+            {
+                question: "What is one of Sphinx Protocol's core values?",
+                answers: [
+                    { text: "Centralization and control", correct: false },
+                    { text: "Transparency and security", correct: true },
+                    { text: "Exclusivity and limited access", correct: false },
+                    { text: "High transaction fees", correct: false }
+                ]
+            },
+            {
+                question: "What is a key benefit of yield optimization in Sphinx Protocol?",
+                answers: [
+                    { text: "Maximizing returns through automated strategies", correct: true },
+                    { text: "Reducing all transaction speeds", correct: false },
+                    { text: "Eliminating all market risks", correct: false },
+                    { text: "Converting profits to fiat only", correct: false }
+                ]
+            },
+            {
+                question: "What does 'DeFi' stand for in the context of Sphinx Protocol?",
+                answers: [
+                    { text: "Digital Efficiency", correct: false },
+                    { text: "Decentralized Finance", correct: true },
+                    { text: "Derivative Financing", correct: false },
+                    { text: "Distributed Framework", correct: false }
+                ]
+            },
+            {
+                question: "What is a smart contract?",
+                answers: [
+                    { text: "A legal document stored digitally", correct: false },
+                    { text: "Self-executing code on the blockchain", correct: true },
+                    { text: "A type of cryptocurrency wallet", correct: false },
+                    { text: "A mobile banking application", correct: false }
+                ]
+            },
+            {
+                question: "How can users interact with Sphinx Protocol?",
+                answers: [
+                    { text: "Only through centralized exchanges", correct: false },
+                    { text: "Via decentralized applications (dApps)", correct: true },
+                    { text: "Through traditional banking systems", correct: false },
+                    { text: "By calling customer support", correct: false }
+                ]
+            },
+            {
+                question: "What is the significance of 'Powering Profits' in Sphinx's tagline?",
+                answers: [
+                    { text: "Guaranteeing fixed returns to all users", correct: false },
+                    { text: "Enabling users to generate financial returns through DeFi", correct: true },
+                    { text: "Offering free cryptocurrency to everyone", correct: false },
+                    { text: "Investing in traditional stock markets", correct: false }
+                ]
+            },
+            {
+                question: "What does 'Fueling Futures' refer to in Sphinx Protocol?",
+                answers: [
+                    { text: "Building sustainable energy solutions", correct: false },
+                    { text: "Creating opportunities for future financial growth and innovation", correct: true },
+                    { text: "Selling gasoline and fuel commodities", correct: false },
+                    { text: "Predicting stock market trends", correct: false }
+                ]
+            },
+            {
+                question: "What makes Sphinx Protocol different from traditional finance?",
+                answers: [
+                    { text: "It requires no internet connection", correct: false },
+                    { text: "It operates without intermediaries and is permissionless", correct: true },
+                    { text: "It only works with fiat currency", correct: false },
+                    { text: "It requires government approval for every transaction", correct: false }
+                ]
+            },
+            {
+                question: "Where can you find Sphinx Protocol's documentation?",
+                answers: [
+                    { text: "wikipedia.org", correct: false },
+                    { text: "docs.sphx.io", correct: true },
+                    { text: "medium.com/sphinx", correct: false },
+                    { text: "github.com/sphinx-docs", correct: false }
+                ]
+            }
+        ];
+
+        // --- Shuffle answers function ---
+        function shuffleAnswers(answers) {
+            const shuffled = [...answers];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // --- DOM Elements ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const shareBtn = document.getElementById('share-btn');
+        const questionText = document.getElementById('question-text');
+        const answersGrid = document.getElementById('answers-grid');
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const timerEl = document.getElementById('timer');
+        const finalScoreEl = document.getElementById('final-score');
+        const percentageEl = document.getElementById('percentage');
+        const scoreMessageEl = document.getElementById('score-message');
+        const scoreCircle = document.querySelector('.progress-circle');
+
+        // --- Quiz State ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timer;
+        const TIME_PER_QUESTION = 20;
+        let timeLeft = TIME_PER_QUESTION;
+
+        // --- Custom Cursor Logic ---
+        const cursor = document.querySelector('.custom-cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        document.addEventListener('mousedown', () => {
+            cursor.style.fontSize = '28px';
+        });
+
+        document.addEventListener('mouseup', () => {
+            cursor.style.fontSize = '32px';
+        });
+
+        document.querySelectorAll('button, .answer-btn, .btn').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+
+        // --- Event Listeners ---
+        startBtn.addEventListener('click', startQuiz);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // --- Functions ---
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            startScreen.classList.remove('screen-visible');
+            setTimeout(() => {
+                startScreen.style.display = 'none';
+                resultScreen.style.display = 'none';
+                quizScreen.style.display = 'flex';
+                quizScreen.classList.add('screen-visible');
+                showQuestion();
+            }, 300);
+        }
+
+        function showQuestion() {
+            resetState();
+            if (currentQuestionIndex >= quizData.length) {
+                showResults();
+                return;
+            }
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.innerText = currentQuestion.question;
+            questionCounter.innerText = `Question ${currentQuestionIndex + 1}/${quizData.length}`;
+            answersGrid.innerHTML = '';
+            
+            // Shuffle the answers
+            const shuffledAnswers = shuffleAnswers(currentQuestion.answers);
+            
+            shuffledAnswers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.innerText = answer.text;
+                button.classList.add('answer-btn');
+                button.dataset.letter = String.fromCharCode(65 + index);
+                if (answer.correct) button.dataset.correct = true;
+                button.addEventListener('click', selectAnswer);
+                answersGrid.appendChild(button);
+            });
+            updateProgressBar();
+            startTimer();
+        }
+
+        function resetState() {
+            clearInterval(timer);
+            timeLeft = TIME_PER_QUESTION;
+            timerEl.innerText = `${timeLeft}s`;
+            answersGrid.innerHTML = '';
+        }
+
+        function startTimer() {
+            timer = setInterval(() => {
+                timeLeft--;
+                timerEl.innerText = `${timeLeft}s`;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    Array.from(answersGrid.children).forEach(button => {
+                        button.disabled = true;
+                        if (button.dataset.correct === 'true') button.classList.add('correct');
+                    });
+                    setTimeout(nextQuestion, 2000);
+                }
+            }, 1000);
+        }
+
+        function selectAnswer(e) {
+            clearInterval(timer);
+            const selectedBtn = e.target;
+            const isCorrect = selectedBtn.dataset.correct === 'true';
+            if (isCorrect) {
+                score++;
+                selectedBtn.classList.add('correct');
+            } else {
+                selectedBtn.classList.add('incorrect');
+            }
+            Array.from(answersGrid.children).forEach(button => {
+                if (button.dataset.correct === 'true') button.classList.add('correct');
+                button.disabled = true;
+            });
+            setTimeout(nextQuestion, 2000);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        function updateProgressBar() {
+            const progressPercentage = (currentQuestionIndex / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+
+        function showResults() {
+            updateProgressBar();
+            quizScreen.classList.remove('screen-visible');
+            setTimeout(() => {
+                quizScreen.style.display = 'none';
+                resultScreen.style.display = 'flex';
+                resultScreen.classList.add('screen-visible');
+                const total = quizData.length;
+                const percentage = Math.round((score / total) * 100);
+                finalScoreEl.innerText = `${score}/${total}`;
+                percentageEl.innerText = `${percentage}%`;
+                
+                // Circle calculation (circumference = 2 * π * r = 2 * 3.14159 * 90 = 565.48)
+                const dashOffset = 628.32 - (628.32 * (score / total));
+                scoreCircle.style.strokeDashoffset = dashOffset;
+                
+                let message = '';
+                if (percentage >= 90) {
+                    message = '🔺 Sphinx Master! You\'ve unlocked the mysteries of Sphinx Protocol! Time to power profits and fuel futures! ⚡';
+                } else if (percentage >= 70) {
+                    message = '🔺 Protocol Guardian! You know your Sphinx — keep building that DeFi knowledge! 💪';
+                } else if (percentage >= 50) {
+                    message = '🔺 Rising Scholar! Good start, but there\'s more to discover at docs.sphx.io! 📚';
+                } else {
+                    message = '🔺 Protocol Explorer! Every expert started somewhere — dive into the docs and master Sphinx! 🎓';
+                }
+                scoreMessageEl.innerText = message;
+                
+                const tweetText = `I just scored ${score}/${total} (${percentage}%) on the @SphinxProtocol quiz! 🔺⚡
+
+Powering Profits, Fueling Futures with Sphinx Protocol! 
+Think you can beat my score? Try it at sphx.io!
+
+#SphinxProtocol #DeFi #CipherAndGrid`;
+                shareBtn.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
+            }, 500);
+        }
+
+        function restartQuiz() {
+            resultScreen.classList.remove('screen-visible');
+            setTimeout(() => {
+                resultScreen.style.display = 'none';
+                startScreen.style.display = 'flex';
+                startScreen.classList.add('screen-visible');
+            }, 300);
+        }
+
+        // --- Particle Canvas Animation ---
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+
+            draw() {
+                ctx.fillStyle = `rgba(0, 217, 217, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        const particles = [];
+        for (let i = 0; i < 100; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+            
+            // Connect nearby particles
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 120) {
+                        ctx.strokeStyle = `rgba(0, 217, 217, ${0.2 - distance / 600})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            
+            requestAnimationFrame(animateParticles);
+        }
+
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Initialize
+        setTimeout(() => startScreen.classList.add('screen-visible'), 100);
+    </script>
+</body>
+</html>
